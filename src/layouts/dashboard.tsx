@@ -84,6 +84,10 @@ export default function DashboardLayout() {
                         <span className="material-symbols-outlined" data-icon="bar_chart">bar_chart</span>
                         <span className="text-label-md font-label-md">Balances</span>
                     </NavLink>
+                    <NavLink to={'/dashboard/movements'} className={({ isActive }) => `rounded-lg mx-2 px-4 py-3 flex items-center gap-3 ${isActive ? "bg-primary-container text-on-primary-container font-bold scale-95 duration-200" : "text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all"}`}>
+                        <span className="material-symbols-outlined" data-icon="swap_vert">swap_vert</span>
+                        <span className="text-label-md font-label-md">Movements</span>
+                    </NavLink>
                 </div>
                 <div className="px-4 mt-auto">
                     <a className="text-on-surface-variant dark:text-outline px-4 py-3 flex items-center gap-3 rounded-lg hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all" onClick={handleLogout}>
@@ -121,6 +125,7 @@ export default function DashboardLayout() {
                         <li><NavLink to="/dashboard/orders" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">receipt_long</span><span className="font-body-md">Orders</span></NavLink></li>
                         <li><NavLink to="/dashboard/expenses" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">receipt_long</span><span className="font-body-md">Expenses</span></NavLink></li>
                         <li><NavLink to="/dashboard/additional-incomes" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">account_balance_wallet</span><span className="font-body-md">Additional Incomes</span></NavLink></li>
+                        <li><NavLink to="/dashboard/movements" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">swap_vert</span><span className="font-body-md">Movements</span></NavLink></li>
                     </ul>
                 </nav>
                 <div className="p-4 border-t border-outline-variant">
