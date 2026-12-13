@@ -19,6 +19,7 @@ const OrderDetail = lazy(() => import("./components/dashboard/orders/detail"));
 const AlumnsTable = lazy(() => import("./components/dashboard/alumns/table"));
 const ExpensesPage = lazy(() => import("./components/dashboard/expenses/ExpensesPage"));
 const AdditionalIncomesPage = lazy(() => import("./components/dashboard/additioinalIncomes/AdditionalIncomesPage"));
+const MovementsTable = lazy(() => import("./components/dashboard/movements/MovementsTable"));
 const DisciplinesTable = lazy(() => import("./components/dashboard/disciplines/table"));
 const DisciplineForm = lazy(() => import("./components/dashboard/disciplines/form"));
 const FinancialBalance = lazy(() => import("./components/dashboard/balances/FinancialBalance"));
@@ -42,6 +43,7 @@ export function Router() {
         <Route path="orders/:id" element={<OrderDetail />}></Route>
         <Route path="expenses" element={<ExpensesPage />}></Route>
         <Route path="additional-incomes" element={<AdditionalIncomesPage />}></Route>
+        <Route path="movements" element={<MovementsTable />}></Route>
         <Route path="plans" element={<PlansTable />}></Route>
         <Route path="plans/form" element={<PlanForm />}></Route>
         <Route path="plans/form/:id" element={<PlanForm />}></Route>

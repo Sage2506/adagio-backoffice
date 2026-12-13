@@ -96,6 +96,8 @@ npm run preview   # Preview the production build locally
 
 - `src/components/auth`: login, logout, protected routes, and session handling
 - `src/components/dashboard`: business views and forms
+- `src/components/dashboard/movements`: protected transaction history with
+  pagination and an Excel export of payments, additional incomes, and expenses
 - `src/services`: API clients and domain services
 - `src/types`: TypeScript models and API contracts
 - `src/layouts`: dashboard shell
