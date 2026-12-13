@@ -2,7 +2,7 @@ import { memo, useState } from "react";
 import { logIn } from "../../services/user";
 import { Navigate } from "react-router";
 import { useAuth } from "./useAuth";
-import { LoadingSpinner } from "../utils/loadingSpiner";
+import { LoadingStage } from "../utils/loadingBoundary";
 const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/;
 import { useLoadingLabel } from "../../hooks/useLoadingLabel";
 
@@ -60,7 +60,7 @@ function Login() {
   }
 
   if (authLoading) {
-    return <LoadingSpinner />;
+    return <LoadingStage message="Checking your session..." />;
   }
 
   if (isAuthenticated) {

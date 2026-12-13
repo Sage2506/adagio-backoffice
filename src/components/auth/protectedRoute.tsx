@@ -1,12 +1,12 @@
 import { Navigate } from "react-router";
-import { LoadingSpinner } from "../utils/loadingSpiner";
+import { LoadingStage } from "../utils/loadingBoundary";
 import { useAuth } from "./useAuth";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return <LoadingStage message="Checking your session..." />;
   }
 
   if (!isAuthenticated) {
