@@ -23,7 +23,7 @@ export const api = axios.create({
 });
 
 const readOnlyBlockedMethods = new Set(["post", "put", "patch", "delete"]);
-const readOnlyAllowedMutationPaths = new Set(["auth/login", "auth/logout"]);
+const readOnlyAllowedMutationPaths = new Set(["auth/login", "auth/logout", "auth/refresh"]);
 
 function getRequestPath(url: string | undefined) {
   return (url || "")
@@ -47,8 +47,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === UNAUTHORIZED || error.code === "ERR_NETWORK") {
+    if (error.response?.status === UNAUTHORIZED) {
       window.dispatchEvent(new CustomEvent("unauthorized"));
+    }
+    if (error.response?.status === 403 && error.response.data?.error === "forbidden" &&
+        typeof error.response.data.permission === "string") {
+      window.dispatchEvent(new CustomEvent("permission-forbidden", { detail: { permission: error.response.data.permission } }));
     }
     return Promise.reject(error);
   }

@@ -2,6 +2,9 @@
 import type { ILoginResponse, IUserCredentials } from "../types/auth";
 import type { IErrorResponse } from "../types/errors";
 import { api, OK } from "./api";
+import { getMe } from "./permissions";
+import type { IMeResponse } from "../types/permissions";
+import axios from "axios";
 
 
 
@@ -21,15 +24,20 @@ export function logIn(args: { user: IUserCredentials }): Promise<ILoginResponse 
 export function refreshSession(): Promise<boolean> {
   return api.post("auth/refresh")
     .then(() => true)
-    .catch(() => false);
+    .catch((error: unknown) => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) return false;
+      throw error;
+    });
 }
 
 export function logOut(): Promise<void> {
   return api.post("auth/logout").then(() => undefined);
 }
 
-export function getCurrentUser(): Promise<{ email: string } | null> {
-  return api.get<{ email: string }>("auth/me")
-    .then(response => response.data)
-    .catch(() => null);
+export function getCurrentUser(): Promise<IMeResponse | null> {
+  return getMe()
+    .catch((error: unknown) => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) return null;
+      throw error;
+    });
 }

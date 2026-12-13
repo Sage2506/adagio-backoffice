@@ -4,3 +4,5 @@ export interface ILinks {
   prev?: string
   next?: string
 }
+
+export type PaginationPage = number | "gap";

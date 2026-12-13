@@ -89,8 +89,12 @@ npm run preview   # Preview the production build locally
 - Backend CORS must allow the frontend origin and credentialed requests.
 - Login and protected API routes require the backend's AWS Cognito integration
   and a valid account.
-- The API client emits an `unauthorized` event for HTTP 401 and network errors;
-  the auth flow handles session refresh and sign-out.
+- The API client emits `unauthorized` for HTTP 401 and `permission-forbidden`
+  for permission-specific HTTP 403 responses. Network errors do not sign out
+  an authenticated user.
+- Dashboard permissions are loaded from `/auth/me`. The manage page requires
+  an admin or super-admin with `manage_other_users_permissions`; the catalog
+  is available to super-admins with the corresponding action grants.
 
 ## Application map
 

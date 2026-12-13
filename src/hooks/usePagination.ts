@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import type { ILinks } from "../types/common";
+import type { ILinks, PaginationPage } from "../types/common";
 
 interface PaginationData {
-  pages: number[];
+  pages: PaginationPage[];
   links: ILinks;
   total?: number;
 }
@@ -17,7 +17,7 @@ export function usePagination(options: UsePaginationOptions = {}) {
   const { pageParam = "page[page]", resourcePath } = options;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [pages, setPages] = useState<number[]>([]);
+  const [pages, setPages] = useState<PaginationPage[]>([]);
   const [links, setLinks] = useState<ILinks>();
   const [totalEntries, setTotalEntries] = useState<number>(0);
   const searchString = searchParams.toString();

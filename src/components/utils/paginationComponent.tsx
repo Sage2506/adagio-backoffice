@@ -1,9 +1,9 @@
 import { NavLink } from "react-router";
-import type { ILinks } from "../../types/common";
+import type { ILinks, PaginationPage } from "../../types/common";
 
 interface PaginationComponentProps {
 	currentPage: number;
-	pages: number[];
+	pages: PaginationPage[];
 	links?: ILinks;
 	isLoading: boolean;
 	totalEntries?: number;
@@ -56,7 +56,9 @@ export default function PaginationComponent({
 						Previous
 					</NavLink>
 				}
-				{pages.map(page =>
+				{pages.map((page, index) => page === "gap" ? (
+					<span key={`gap_${index}`} className="px-3 py-1 text-on-surface-variant" aria-label="Skipped pages">…</span>
+				) : (
 					<NavLink
 						key={`page_${page}`}
 						aria-current={currentPage === page ? 'page' : 'false'}
@@ -67,7 +69,7 @@ export default function PaginationComponent({
 							}`}>
 						{page}
 					</NavLink>
-				)}
+				))}
 				{links?.next &&
 					<NavLink
 						to={getLinkTarget(links.next)!}
