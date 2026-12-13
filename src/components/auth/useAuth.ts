@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { getCurrentUser, logOut as logOutRequest, refreshSession } from '../../services/user';
+import { useMe } from '../../services/permissions';
 import { clearDemoReadOnly, setDemoReadOnlyForEmail } from '../../utils/demoMode';
 
 const JWT_REFRESH_BEFORE_EXPIRY_MS = 10 * 60 * 1000;
@@ -7,70 +9,91 @@ const JWT_REFRESH_BEFORE_EXPIRY_MS = 10 * 60 * 1000;
 export const useAuth = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState<{ email: string } | null>(null);
   const [isDemoReadOnly, setIsDemoReadOnly] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const queryClient = useQueryClient();
+  const { data: user } = useMe(isAuthenticated);
 
   const checkAuth = useCallback(async () => {
     // The JWT lives in an HttpOnly cookie, invisible to JS, so the only way
     // to know if the session is valid is asking the backend.
-    let currentUser = await getCurrentUser();
+    try {
+      let currentUser = await getCurrentUser();
 
-    if (!currentUser) {
-      const refreshed = await refreshSession();
-      if (refreshed) {
-        currentUser = await getCurrentUser();
+      if (!currentUser) {
+        const refreshed = await refreshSession();
+        if (refreshed) {
+          currentUser = await getCurrentUser();
+        }
       }
-    }
 
-    setUser(currentUser);
-    setIsAuthenticated(!!currentUser);
-    setIsDemoReadOnly(setDemoReadOnlyForEmail(currentUser?.email));
-    setIsLoading(false);
-  }, []);
+      if (currentUser) {
+        queryClient.setQueryData(['me'], currentUser);
+      } else {
+        queryClient.removeQueries({ queryKey: ['me'] });
+      }
+      setIsAuthenticated(!!currentUser);
+      setIsDemoReadOnly(setDemoReadOnlyForEmail(currentUser?.email));
+      setAuthError("");
+    } catch {
+      setAuthError("Unable to check your session. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [queryClient]);
 
   const refreshAuthSilently = useCallback(async () => {
     if (!isAuthenticated) return;
 
-    const refreshed = await refreshSession();
+    try {
+      const refreshed = await refreshSession();
 
-    if (refreshed) {
-      await checkAuth();
-      return;
+      if (refreshed) {
+        await checkAuth();
+        return;
+      }
+
+      clearDemoReadOnly();
+      queryClient.removeQueries({ queryKey: ['me'] });
+      setIsDemoReadOnly(false);
+      setIsAuthenticated(false);
+    } catch {
+      setAuthError("Unable to refresh your session. Please try again.");
     }
-
-    clearDemoReadOnly();
-    setUser(null);
-    setIsDemoReadOnly(false);
-    setIsAuthenticated(false);
-  }, [checkAuth, isAuthenticated]);
+  }, [checkAuth, isAuthenticated, queryClient]);
 
   useEffect(() => {
     checkAuth();
 
     const handleUnauthorized = () => {
       clearDemoReadOnly();
-      setUser(null);
+      queryClient.removeQueries({ queryKey: ['me'] });
       setIsDemoReadOnly(false);
       setIsAuthenticated(false);
     };
 
     window.addEventListener('unauthorized', handleUnauthorized);
+    const handlePermissionForbidden = () => {
+      void queryClient.invalidateQueries({ queryKey: ['me'] });
+    };
+    window.addEventListener('permission-forbidden', handlePermissionForbidden);
 
     return () => {
       window.removeEventListener('unauthorized', handleUnauthorized);
+      window.removeEventListener('permission-forbidden', handlePermissionForbidden);
     };
-  }, [checkAuth]);
+  }, [checkAuth, queryClient]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
 
     // JWT is stored in an HttpOnly cookie, so JS cannot read its expiry.
     // We refresh shortly before the backend's 1-hour session expires.
-    const timeoutId = window.setTimeout(() => {
+    const timeoutId = window.setInterval(() => {
       refreshAuthSilently();
     }, 50 * 60 * 1000 - JWT_REFRESH_BEFORE_EXPIRY_MS);
 
-    return () => window.clearTimeout(timeoutId);
+    return () => window.clearInterval(timeoutId);
   }, [isAuthenticated, refreshAuthSilently]);
 
   const login = useCallback(async () => {
@@ -80,17 +103,18 @@ export const useAuth = () => {
   const logout = useCallback(async () => {
     await logOutRequest();
     clearDemoReadOnly();
-    setUser(null);
+    queryClient.removeQueries({ queryKey: ['me'] });
     setIsDemoReadOnly(false);
     setIsAuthenticated(false);
-  }, []);
+  }, [queryClient]);
 
   return {
     isAuthenticated,
     isDemoReadOnly,
     isLoading,
+    authError,
     login,
     logout,
-    user
+    user: isAuthenticated ? user ?? null : null
   };
 };

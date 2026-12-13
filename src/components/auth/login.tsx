@@ -2,7 +2,7 @@ import { memo, useState } from "react";
 import { logIn } from "../../services/user";
 import { Navigate } from "react-router";
 import { useAuth } from "./useAuth";
-import { LoadingSpinner } from "../utils/loadingSpiner";
+import { LoadingStage } from "../utils/loadingBoundary";
 const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/;
 import { useLoadingLabel } from "../../hooks/useLoadingLabel";
 
@@ -12,7 +12,7 @@ function Login() {
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [errors, setErrors] = useState<{ msj: string }[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, authError, login } = useAuth();
   const loginLabel = useLoadingLabel("Logging in", isLoading);
 
   function formSubmit(e: React.FormEvent) {
@@ -60,7 +60,7 @@ function Login() {
   }
 
   if (authLoading) {
-    return <LoadingSpinner />;
+    return <LoadingStage message="Checking your session..." />;
   }
 
   if (isAuthenticated) {
@@ -75,6 +75,7 @@ function Login() {
             <p className="text-on-background">Please sign in</p>
           </div>
           <div>{errors.map((error, idx) => <p key={idx}>{error.msj}</p>)}</div>
+          {authError && <p role="alert" className="text-error">{authError}</p>}
           <div>
             <label htmlFor="email" className="text-sm/6 font-medium text-on-background dark:block">Email address</label>
             <div className="mt-2">

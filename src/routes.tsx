@@ -5,6 +5,7 @@ import DashboardLayout from "./layouts/dashboard";
 import Login from "./components/auth/login";
 import LogOut from "./components/auth/logout";
 import ProtectedRoute from "./components/auth/protectedRoute";
+import RequirePermission from "./components/auth/RequirePermission";
 import NotFound from "./pages/NotFound";
 
 const AlumnForm = lazy(() => import("./components/dashboard/alumns/form"));
@@ -23,6 +24,8 @@ const MovementsTable = lazy(() => import("./components/dashboard/movements/Movem
 const DisciplinesTable = lazy(() => import("./components/dashboard/disciplines/table"));
 const DisciplineForm = lazy(() => import("./components/dashboard/disciplines/form"));
 const FinancialBalance = lazy(() => import("./components/dashboard/balances/FinancialBalance"));
+const MyPermissionsPage = lazy(() => import("./components/dashboard/permissions/MyPermissionsPage"));
+const ManageUsersPage = lazy(() => import("./components/dashboard/permissions/ManageUsersPage"));
 
 export function Router() {
   return (
@@ -36,6 +39,8 @@ export function Router() {
         </ProtectedRoute>
       }>
         <Route index element={<SubscriptionsTable/>} />
+        <Route path="permissions" element={<MyPermissionsPage />} />
+        <Route path="permissions/manage" element={<RequirePermission permission="manage_other_users_permissions" roles={["admin", "super_admin"]}><ManageUsersPage /></RequirePermission>} />
         <Route path="alumns/form" element={<AlumnForm />} />
         <Route path="alumns/form/:id" element={<AlumnForm />} />
         <Route path="orders" element={<OrdersTable />}></Route>

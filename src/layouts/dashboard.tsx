@@ -3,10 +3,13 @@ import { NavLink, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../components/auth/useAuth";
 import BirthdaysSection from "../components/dashboard/alumns/birthdaysSection";
 import { blockDemoReadOnlyAction } from "../utils/demoMode";
+import { usePermission } from "../hooks/usePermission";
+import PermissionForbiddenBanner from "../components/dashboard/permissions/PermissionForbiddenBanner";
 
 export default function DashboardLayout() {
     const navigate = useNavigate();
-    const { isDemoReadOnly, logout } = useAuth();
+    const { isDemoReadOnly, logout, user, authError } = useAuth();
+    const canManagePermissions = usePermission("manage_other_users_permissions") && (user?.role === "admin" || user?.role === "super_admin");
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     useEffect(() => {
@@ -39,12 +42,14 @@ export default function DashboardLayout() {
                     <img src="/logoBlanco.png" alt="Adagio Logo" className="hidden h-auto w-full object-contain dark:block" />
                 </div>
                 <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
+                    <NavLink to="/dashboard/permissions" end className={({ isActive }) => `rounded-lg mx-2 px-4 py-3 flex items-center gap-3 ${isActive ? "bg-primary-container text-on-primary-container font-bold" : "text-on-surface-variant hover:bg-surface-container-high"}`}><span className="material-symbols-outlined">verified_user</span><span className="text-label-md font-label-md">My permissions</span></NavLink>
+                    {canManagePermissions && <NavLink to="/dashboard/permissions/manage" className={({ isActive }) => `rounded-lg mx-2 px-4 py-3 flex items-center gap-3 ${isActive ? "bg-primary-container text-on-primary-container font-bold" : "text-on-surface-variant hover:bg-surface-container-high"}`}><span className="material-symbols-outlined">manage_accounts</span><span className="text-label-md font-label-md">Manage permissions</span></NavLink>}
                     <NavLink to={'/dashboard'} end className={({ isActive }) => `rounded-lg mx-2 px-4 py-3 flex items-center gap-3 ${isActive ? "bg-primary-container text-on-primary-container font-bold scale-95 duration-200" : "text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all"}`}
                     >
                         <span className="material-symbols-outlined" data-icon="event_repeat">event_repeat</span>
                         <span className="text-label-md font-label-md">Subscriptions</span>
                     </NavLink>
-                    <NavLink to={'/dashboard/alumns'}  className={({ isActive }) => `rounded-lg mx-2 px-4 py-3 flex items-center gap-3 ${isActive ? "bg-primary-container text-on-primary-container font-bold scale-95 duration-200" : "text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all"}`}
+                    <NavLink to={'/dashboard/alumns'} className={({ isActive }) => `rounded-lg mx-2 px-4 py-3 flex items-center gap-3 ${isActive ? "bg-primary-container text-on-primary-container font-bold scale-95 duration-200" : "text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-all"}`}
                     >
                         <span className="material-symbols-outlined" data-icon="group">group</span>
                         <span className="text-label-md font-label-md">Alumns</span>
@@ -117,14 +122,18 @@ export default function DashboardLayout() {
                 </header>
                 <nav className="flex-1 overflow-y-auto px-2 py-4">
                     <ul className="flex flex-col gap-1">
+                        <li><NavLink to="/dashboard/permissions" end onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container"}`}><span className="material-symbols-outlined">verified_user</span><span className="font-body-md">My permissions</span></NavLink></li>
+                        {canManagePermissions && <li><NavLink to="/dashboard/permissions/manage" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container"}`}><span className="material-symbols-outlined">manage_accounts</span><span className="font-body-md">Manage permissions</span></NavLink></li>}
                         <li><NavLink to="/dashboard" end onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">event_repeat</span><span className="font-body-md">Subscriptions</span></NavLink></li>
-                        <li><NavLink to="/dashboard/alumns"  onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">group</span><span className="font-body-md">Alumns</span></NavLink></li>
+                        <li><NavLink to="/dashboard/alumns" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">group</span><span className="font-body-md">Alumns</span></NavLink></li>
                         <li><NavLink to="/dashboard/plans" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">layers</span><span className="font-body-md">Plans</span></NavLink></li>
                         <li><NavLink to="/dashboard/products" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">shopping_bag</span><span className="font-body-md">Products</span></NavLink></li>
                         <li><NavLink to="/dashboard/disciplines" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">school</span><span className="font-body-md">Disciplines</span></NavLink></li>
                         <li><NavLink to="/dashboard/orders" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">receipt_long</span><span className="font-body-md">Orders</span></NavLink></li>
                         <li><NavLink to="/dashboard/expenses" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">receipt_long</span><span className="font-body-md">Expenses</span></NavLink></li>
                         <li><NavLink to="/dashboard/additional-incomes" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">account_balance_wallet</span><span className="font-body-md">Additional Incomes</span></NavLink></li>
+                        <li><NavLink to="/dashboard/balances" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">bar_chart</span><span className="font-body-md">Balances</span></NavLink></li>
+
                         <li><NavLink to="/dashboard/movements" onClick={() => setIsMobileMenuOpen(false)} className={({ isActive }) => `flex items-center gap-4 px-4 py-3 rounded-lg ${isActive ? "bg-primary-container text-on-primary-container shadow-sm font-semibold" : "text-on-surface-variant hover:bg-surface-container transition-colors"}`}><span className="material-symbols-outlined">swap_vert</span><span className="font-body-md">Movements</span></NavLink></li>
                     </ul>
                 </nav>
@@ -138,6 +147,8 @@ export default function DashboardLayout() {
             </aside>
             <main className="w-full pt-20 pb-24 p-container-padding lg:ml-64 lg:w-[calc(100%-256px)] lg:pt-8 lg:pb-8 xl:w-[calc(100%-696px)]">
                 {isDemoReadOnly && <p className="mb-4 rounded-lg border border-outline-variant bg-surface-container px-4 py-3 text-sm text-on-surface-variant">Demo mode: read-only access.</p>}
+                {authError && <p role="alert" className="mb-4 rounded-xl border border-error-container bg-error-container px-4 py-3 text-on-error-container">{authError}</p>}
+                <PermissionForbiddenBanner />
                 <Outlet />
             </main>
             <nav aria-label="Mobile primary navigation" className="lg:hidden fixed bottom-0 left-0 z-50 flex h-20 w-full items-center justify-around border-t border-outline-variant bg-surface px-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
