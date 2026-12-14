@@ -115,7 +115,7 @@ function NewAdditionalIncomeModal({ isOpen, onClose, onCreated, onError }: NewAd
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => !isSaving && onClose()}>
           <div className="relative z-20 w-[92%] max-w-md bg-surface rounded-xl shadow-2xl flex flex-col overflow-hidden animate-[fadeIn_0.2s_ease-out]" onClick={event => event.stopPropagation()}>
             <div className="flex items-center justify-between px-gutter py-4 border-b border-outline-variant">
-              <h2 className="font-headline-sm text-headline-sm text-on-surface">New Additional Income</h2>
+              <h2 className="text-headline-sm text-on-surface">New Additional Income</h2>
               <button
                 type="button"
                 onClick={onClose}
