@@ -95,6 +95,12 @@ npm run preview   # Preview the production build locally
 - Dashboard permissions are loaded from `/auth/me`. The manage page requires
   an admin or super-admin with `manage_other_users_permissions`; the catalog
   is available to super-admins with the corresponding action grants.
+- The Users page requires the same management grant and admin role. Cognito
+  sends the temporary password in its invitation email; first login requires
+  the user to set a new password. Admin password resets send a code that the user
+  enters under Forgot password on the login page. The Users page also lists
+  Cognito accounts that need a corresponding Rails user. Password recovery
+  requires a verified Cognito recovery destination.
 
 ## Application map
 

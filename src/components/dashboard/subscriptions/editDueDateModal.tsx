@@ -90,7 +90,7 @@ function EditDueDateModal({ isOpen, subscription, onClose }: EditDueDateModalPro
           <div className="relative z-20 flex w-[92%] max-w-md flex-col overflow-hidden rounded-xl bg-surface shadow-2xl animate-[fadeIn_0.2s_ease-out]" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="flex items-center justify-between px-gutter py-4 border-b border-outline-variant">
-              <h2 className="font-headline-sm text-headline-sm text-on-surface">Edit Due Date</h2>
+              <h2 className="text-headline-sm text-on-surface">Edit Due Date</h2>
               <button
                 type="button"
                 onClick={() => !isLoading && closeDialog()}
