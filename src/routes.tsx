@@ -26,6 +26,7 @@ const DisciplineForm = lazy(() => import("./components/dashboard/disciplines/for
 const FinancialBalance = lazy(() => import("./components/dashboard/balances/FinancialBalance"));
 const MyPermissionsPage = lazy(() => import("./components/dashboard/permissions/MyPermissionsPage"));
 const ManageUsersPage = lazy(() => import("./components/dashboard/permissions/ManageUsersPage"));
+const UsersPage = lazy(() => import("./components/dashboard/users/UsersPage"));
 
 export function Router() {
   return (
@@ -41,6 +42,7 @@ export function Router() {
         <Route index element={<SubscriptionsTable/>} />
         <Route path="permissions" element={<MyPermissionsPage />} />
         <Route path="permissions/manage" element={<RequirePermission permission="manage_other_users_permissions" roles={["admin", "super_admin"]}><ManageUsersPage /></RequirePermission>} />
+        <Route path="users" element={<RequirePermission permission="manage_other_users_permissions" roles={["admin", "super_admin"]}><UsersPage /></RequirePermission>} />
         <Route path="alumns/form" element={<AlumnForm />} />
         <Route path="alumns/form/:id" element={<AlumnForm />} />
         <Route path="orders" element={<OrdersTable />}></Route>
